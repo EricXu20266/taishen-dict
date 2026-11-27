@@ -19,11 +19,24 @@ import hashlib
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from versioning import OUT_DIR, next_version  # noqa: E402
+
+
+def git_commit() -> str:
+    """获取当前词库仓库短提交哈希，供局部重建写入 VERSION.json。"""
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, cwd=repo_root, timeout=5,
+        ).stdout.strip() or "unknown"
+    except Exception:
+        return "unknown"
 
 
 def sha256(path: str) -> str:
@@ -84,6 +97,9 @@ def main() -> int:
     if changed:
         manifest["version"] = next_version()
     manifest["built_at"] = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+    cur_commit = git_commit()
+    if cur_commit != "unknown":
+        manifest["git_commit"] = cur_commit
 
     with open(ver_path, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)

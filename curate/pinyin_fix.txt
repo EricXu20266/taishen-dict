@@ -286,3 +286,14 @@
 精子银行	jingziyinhang
 行为银行	xingweiyinhang
 会计法	kuaijifa
+# ── 2026-11-26 现代高频与多音字注音修正 ──
+弹窗	tanchuang
+重构	chonggou
+重置	chongzhi
+重排	chongpai
+重试	chongshi
+重命名	chongmingming
+命令行	minglinghang
+微调	weitiao
+调休	tiaoxiu
+空行	konghang

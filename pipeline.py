@@ -43,17 +43,18 @@ MAX_FREQ = 5000
 
 
 def load_curation(path: str) -> dict[str, float]:
-    """加载 YAML 调校表 → {word: multiplier_or_divisor}。"""
+    """加载 YAML 调校表 → {word: multiplier_or_divisor}（兼容扁平与分组两种格式）。"""
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     result: dict[str, float] = {}
-    for _category, items in data.items():
-        if not isinstance(items, dict):
-            continue
-        for word, val in items.items():
-            result[str(word)] = float(val)
+    for key, val in data.items():
+        if isinstance(val, dict):
+            for word, factor in val.items():
+                result[str(word)] = float(factor)
+        elif isinstance(val, (int, float)):
+            result[str(key)] = float(val)
     return result
 
 
@@ -324,11 +325,11 @@ def main():
     for word, multiplier in boost.items():
         if word in merged:
             py, freq = merged[word]
-            merged[word] = (py, int(freq * multiplier))
+            merged[word] = (py, max(1, int(freq * multiplier)))
     for word, divisor in demote.items():
         if word in merged:
             py, freq = merged[word]
-            merged[word] = (py, int(freq / divisor))
+            merged[word] = (py, max(1, int(freq / divisor)))
 
     # ── 4.3 碎片词条降权（curate/fragments.txt）──
     # 语料跟随度 + 语义复核确认的碎片（2~4 字、几乎总跟在特定字前后、语义不自足），
@@ -394,11 +395,10 @@ def main():
                     pf_fixed += 1
         print(f"  拼音修正: {pf_fixed} 词（curate/pinyin_fix.txt）")
 
-    # 对数压缩 → 1~MAX_FREQ
+    # 对数压缩 → 1~MAX_FREQ（以 boost 前的 max_raw 为基准，避免单个加成词压低全局词频）
     entries_out: list[tuple[str, str, int]] = []
-    max_adj = max(f for _, f in merged.values()) if merged else 1
     for word, (pinyin, freq) in merged.items():
-        compressed = compress_freq(freq, max_adj)
+        compressed = compress_freq(freq, max_raw)
         entries_out.append((word, pinyin, compressed))
 
     # ── 4.18 校正批次：单字补读音（curate/extra_readings.txt）──

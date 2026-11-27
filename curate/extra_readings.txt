@@ -537,7 +537,7 @@
 朝阳	chao'yang	60
 朴树	po'shu	30
 标识	biao'zhi	60
-模板	mo'ban	60
+模板	mo'ban	1900
 正着	zheng'zhao	30
 汤汤	shang'tang	60
 没顶	mo'ding	60
@@ -594,14 +594,14 @@
 那边	nei'bian	30
 采血	cai'xue	30
 重办	chong'ban	60
-重装	chong'zhuang	60
+重装	chong'zhuang	1600
 重读	zhong'du	60
-重载	chong'zai	60
+重载	chong'zai	1600
 金厦	jin'xia	30
 钩爪	gou'zhua	30
 铣削	xi'xiao	60
 长大	chang'da	30
-阻塞	zu'sai	30
+阻塞	zu'sai	1700
 露出	lou'chu	30
 颜色	yan'shai	60
 骂谁	ma'shei	30
@@ -635,3 +635,5 @@
 鸡血石	ji'xue'shi	60
 不管是谁	bu'guan'shi'shei	60
 抛头露面	pao'tou'lou'mian	30
+单行	dan'hang	1500
+多行	duo'hang	1500

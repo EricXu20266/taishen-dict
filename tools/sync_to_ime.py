@@ -18,10 +18,22 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 
 DICT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_IME = os.path.normpath(os.path.join(DICT_ROOT, "..", "taishenIME"))
+
+
+def git_commit() -> str:
+    """获取当前词库仓库 HEAD 短哈希。"""
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, cwd=DICT_ROOT, timeout=5,
+        ).stdout.strip() or ""
+    except Exception:
+        return ""
 
 
 def sha256(path: str) -> str:
@@ -42,6 +54,12 @@ def main() -> int:
         return 1
     with open(ver_path, encoding="utf-8") as f:
         manifest = json.load(f)
+    cur_commit = git_commit()
+    if cur_commit and manifest.get("git_commit") != cur_commit:
+        print(f"更新 VERSION.json git_commit: {manifest.get('git_commit')} -> {cur_commit}")
+        manifest["git_commit"] = cur_commit
+        with open(ver_path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, ensure_ascii=False, indent=2)
     print(f"版本: {manifest['version']}（git {manifest['git_commit']}，"
           f"构建于 {manifest['built_at']}）")
 
