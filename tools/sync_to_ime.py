@@ -97,6 +97,18 @@ def main() -> int:
             shutil.copy2(os.path.join(dom_src, fn), os.path.join(dom_dst, fn))
     copied.append(f"domains/*.txt ({len([f for f in os.listdir(dom_src) if f.endswith('.txt')])} 个)")
 
+    # 多音字误读表（P2-1，引擎按精确键消费；由 tools/gen_polyphone_misread.py 生成）
+    poly_src = os.path.join(out_dir, "polyphone_misread.txt")
+    if os.path.exists(poly_src):
+        poly_dst = os.path.join(ime_root, "resources", "polyphone_misread.txt")
+        shutil.copy2(poly_src, poly_dst)
+        if sha256(poly_dst) != sha256(poly_src):
+            print("[FAIL] polyphone_misread.txt 同步后哈希不一致")
+            return 1
+        copied.append("polyphone_misread.txt")
+    else:
+        print("[WARN] 缺少 output/polyphone_misread.txt（先跑 tools/gen_polyphone_misread.py）")
+
     # 同步后对账：IME 侧 vs 清单
     ok = True
     for rel in manifest["dicts"]:
