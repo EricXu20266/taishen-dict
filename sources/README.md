@@ -240,3 +240,24 @@ Copy-Item <taishenIME>\resources\bigram.db "$env:LOCALAPPDATA\TaishenIME\bigram.
 因此：`tmp/corpus_50k_full` 应视作**基线语料**保留，不要清空。
 建议把四个分片打包后放入可访问的归档位置（换机器/换盘不丢）；
 `tmp/corpus_50k`（168.1 MB，4.2 万页版本）可作历史备份，不再作构建输入。
+
+---
+
+## 8. 2026-12-25 口语语料增量
+
+在基线维基语料之外，追加一段内部口语语料（社区口语 17,254 行 + 合成口语 11,466 句，
+24 天集合），按同一口径统计：
+
+```powershell
+# <口语语料目录> 内为 24 天集合的社区口语与合成口语纯文本（不入库）
+python tools/build_context_prior.py --corpus <口语语料目录> `
+  --dict output/system_dict.db --out tmp/bigram_chat.db `
+  --top 700000 --min-count 2 --per-prev 10 --exclude-words curate/fragments.txt
+
+python tools/merge_context_prior.py --base output/bigram.db `
+  --extra tmp/bigram_chat.db --out output/bigram.db
+```
+
+- 统计产出 14,547 对（档位分布 {2:10877, 3:2725, 4:697, 5:200, 6:48}）
+- 合并后 385,992 → **396,233 对**（新增 10,241，升档 140）
+- 语料本身不入库，统计口径与既有质量约束一致（双单字/单字后词/虚拟词规则全部沿用）

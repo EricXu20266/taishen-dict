@@ -297,3 +297,21 @@
 微调	weitiao
 调休	tiaoxiu
 空行	konghang
+# ── 2026-12-02 P1-B 技术/多音字注音修正 ──
+长尾	chang'wei
+重定向	chong'ding'xiang
+
+# ── 2026-12-25 新词多音字注音修正 ──
+长上下文	chang'shang'xia'wen
+长周期	chang'zhou'qi
+较长	jiao'chang
+长文档	chang'wen'dang
+长单	chang'dan
+长护险	chang'hu'xian
+动画长片	dong'hua'chang'pian
+长焦	chang'jiao
+潜望长焦	qian'wang'chang'jiao
+预重整	yu'chong'zheng
+重整投资	chong'zheng'tou'zi
+系外行星	xi'wai'xing'xing
+调仓	tiao'cang
